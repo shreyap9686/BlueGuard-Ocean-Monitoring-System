@@ -29,7 +29,8 @@ public class SecurityConfig {
                                 "/register.html",
                                 "/dashboard.html",
                                 "/api/auth/**",
-                                "/api/ocean/**"
+                                "/api/ocean/**",
+                                "/api/marine/**"
                         ).permitAll()
                         .anyRequest().authenticated()
                 );

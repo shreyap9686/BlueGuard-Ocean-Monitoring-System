@@ -519,6 +519,21 @@
                     <h3 id="seaLevel">--</h3>
 
                 </div>
+                <div class="detail-box">
+
+                    <p>🌀 Ocean Current Velocity</p>
+
+                    <h3 id="oceanCurrent">--</h3>
+
+                </div>
+
+                <div class="detail-box">
+
+                    <p>🕒 Last Updated</p>
+
+                    <h3 id="lastUpdated">--</h3>
+
+                </div>
 
             </div>
 
@@ -610,6 +625,7 @@
         const locations = [
 
             {
+                id: 1,
                 name: "Karwar",
                 coords: [14.81, 74.13],
                 temperature: "27.2°C",
@@ -620,6 +636,7 @@
             },
 
             {
+                id: 2,
                 name: "Honnavar",
                 coords: [14.28, 74.44],
                 temperature: "28.1°C",
@@ -630,6 +647,7 @@
             },
 
             {
+                id: 3,
                 name: "Kundapura",
                 coords: [13.62, 74.69],
                 temperature: "27.8°C",
@@ -640,6 +658,7 @@
             },
 
             {
+                id: 4,
                 name: "Udupi",
                 coords: [13.34, 74.75],
                 temperature: "28.4°C",
@@ -650,6 +669,7 @@
             },
 
             {
+                id: 5,
                 name: "Mangaluru",
                 coords: [12.91, 74.86],
                 temperature: "27.6°C",
@@ -683,6 +703,20 @@
 
 
             document.getElementById("seaLevel").textContent =
+                location.seaLevel;
+
+            // UPDATE TOP STATISTICS CARDS
+
+            document.getElementById("statTemperature").textContent =
+                location.temperature;
+
+            document.getElementById("statWaveHeight").textContent =
+                location.wave;
+
+            document.getElementById("statWindSpeed").textContent =
+                location.wind;
+
+            document.getElementById("statSeaLevel").textContent =
                 location.seaLevel;
 
 
@@ -743,9 +777,64 @@
 
             // CLICK MARKER TO UPDATE DASHBOARD PANEL
 
-            marker.on('click', function() {
+            marker.on('click', async function() {
 
                 showLocationDetails(location);
+
+                try {
+                    const response = await fetch(`/api/marine/${location.id}`);
+
+                    if (!response.ok) {
+                        throw new Error("Failed to fetch marine data");
+                    }
+
+                    const data = await response.json();
+
+                    document.getElementById("temperature").textContent =
+                        data.current.sea_surface_temperature + "°C";
+
+                    document.getElementById("waveHeight").textContent =
+                        data.current.wave_height + " m";
+
+                    document.getElementById("oceanCurrent").textContent =
+                        data.current.ocean_current_velocity + " m/s";
+
+                    document.getElementById("lastUpdated").textContent =
+                        data.current.time;
+
+                    const updatedPopup = `
+    <div>
+        <h3>${location.name}</h3>
+        <hr>
+        <p>🌡️ Temperature:
+            ${data.current.sea_surface_temperature}°C
+        </p>
+        <p>🌊 Wave Height:
+            ${data.current.wave_height} m
+        </p>
+        <p>🌀 Ocean Current:
+            ${data.current.ocean_current_velocity} m/s
+        </p>
+        <p>🕒 Last Updated:
+            ${data.current.time}
+        </p>
+    </div>
+`;
+
+                    location.marker.setPopupContent(updatedPopup);
+
+                    console.log("Live Marine Data:", data);
+
+                    console.log("Ocean Current Velocity:",
+                        data.current.ocean_current_velocity);
+
+                    console.log("Last Updated:",
+                        data.current.time);
+
+                } catch (error) {
+                    console.error("Marine API Error:", error);
+                    alert("Unable to fetch marine data. Please try again.");
+                }
 
             });
 
